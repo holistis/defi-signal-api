@@ -1,6 +1,6 @@
 # DeFi Signal API
 
-Live bot-intelligence from 50+ DeFi bots running on Base, Arbitrum, OP and Solana.
+Telemetry from the DeFi bots behind this project, on Base, Arbitrum, OP and Solana. Routes that read a bot's data say whether that data is fresh.
 
 **RapidAPI:** [rapidapi.com/defisignalapi/api/defi-signal](https://rapidapi.com/defisignalapi/api/defi-signal)
 
@@ -8,7 +8,7 @@ Live bot-intelligence from 50+ DeFi bots running on Base, Arbitrum, OP and Solan
 
 ## What this is
 
-This API exposes live telemetry from a fleet of DeFi bots. Not aggregated market data — actual bot signals, draw schedules, earnings and health from bots that run 24/7.
+This API exposes telemetry from a fleet of DeFi bots. Not aggregated market data: actual bot signals, draw schedules, earnings and health. Routes that read a bot's data answer with a status. When the data source behind such a route has stopped, the answer says `stale`, carries no content and is not charged.
 
 Pay per call in USDC on Base. No signup. No API key. No dashboard.
 
@@ -35,6 +35,21 @@ Pay per call in USDC on Base. No signup. No API key. No dashboard.
 | `GET /api/audit-signals` | Audit priority signals — Cantina + Sherlock contests/bounties enriched with our own audit-density/ratio/priority-score analysis, refreshed 2x/day. Never HackenProof/Immunefi/CodeHawks. | $0.010 |
 | `POST /api/bug-intel` | AI security scan of a public smart contract repo, report within 24h (Al-Mizaan v3) | $5.00 |
 | `GET /api/bug-intel/:jobId` | Poll status / fetch report for a submitted scan | Free |
+
+### Which routes have fresh data
+
+Measured on 2026-11-30 with a plain GET on each route. These routes answer `stale` with no content, and nothing is charged, because the data source behind them has stopped writing. The date is the last time that source wrote anything. Routes that need a payment before they answer were not measured, and routes not listed here did not answer `stale` in this measurement.
+
+| Route | Last write by its source |
+|-------|--------------------------|
+| `/api/signals` | 2026-07-17 |
+| `/api/earnings` | 2026-08-04 |
+| `/api/jup-lend` | 2026-08-16 |
+| `/api/aave-health` | 2026-10-08 |
+| `/api/compound-borrowers` and `/api/compound-health` | 2026-10-17 |
+| `/api/morpho-borrowers` | 2026-11-21 |
+
+To check a route yourself, call it with GET: a `stale` answer has `"status": "stale"` and `"inhoud_meegeleverd": false`. This table is a dated snapshot and is not updated automatically.
 
 Two of the JSON endpoints above also have a free, human-readable HTML twin fed by the same live telemetry — no payment, no auth: [`/rpc-status`](https://api.mergefix.com/rpc-status) and [`/liquidation-watch`](https://api.mergefix.com/liquidation-watch).
 
